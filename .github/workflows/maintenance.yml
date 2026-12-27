@@ -1,0 +1,102 @@
+name: Weekly Maintenance
+
+on:
+  schedule:
+    - cron: "23 6 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maintenance:
+    name: Offline Audit, Quality Checks & Endpoint Health
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --extra dev --python 3.12
+
+      - name: Run pytest
+        run: uv run pytest
+
+      - name: Run ruff check
+        run: uv run ruff check .
+
+      - name: Run ruff format check
+        run: uv run ruff format --check .
+
+      - name: Run mypy
+        run: uv run mypy src
+
+      - name: Check example bibliography and markdown summary
+        run: |
+          uv run bibplumb check examples/sample_clean.bib --manuscript examples/sample_paper.tex --fail-on warn
+          uv run bibplumb format --check examples/sample_clean.bib
+          {
+            echo "## Weekly bibplumb Maintenance Summary"
+            echo ""
+            uv run bibplumb check examples/sample_clean.bib --format markdown
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check local relative documentation links
+        run: |
+          uv run python - <<'PY'
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          link_re = re.compile(r"\]\(([^)#]+)")
+          missing = []
+          for md in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"):
+              p = root / md
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              for target in link_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  if not (root / target).exists():
+                      missing.append(f"{md} -> {target}")
+          if missing:
+              raise SystemExit("Broken relative doc links:\n" + "\n".join(missing))
+          print("All relative documentation links verified.")
+          PY
+
+      - name: Non-fatal public scholarly endpoint health check
+        continue-on-error: true
+        run: |
+          uv run python - <<'PY'
+          import os
+          import urllib.request
+
+          endpoints = {
+              "Crossref": "https://api.crossref.org/works/10.1109/CVPR.2016.90",
+              "OpenAlex": "https://api.openalex.org/works/https://doi.org/10.1109/CVPR.2016.90",
+              "arXiv": "https://export.arxiv.org/api/query?id_list=1706.03762",
+          }
+          ua = "bibplumb-maintenance/0.1.0 (+https://github.com/mohiuddin-khan-shiam/bibplumb)"
+          lines = ["", "### Public Endpoint Health (Non-fatal)", ""]
+          for name, url in endpoints.items():
+              req = urllib.request.Request(url, headers={"User-Agent": ua}, method="GET")
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      lines.append(f"- **{name}:** HTTP {resp.status}")
+              except Exception as exc:
+                  lines.append(f"- **{name}:** unreachable ({exc})")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use bibplumb in your research workflow, please cite it as below."
+title: "bibplumb"
+abstract: "Offline-first BibTeX/BibLaTeX citation integrity auditor, canonical formatter, and live Crossref/OpenAlex/arXiv verifier."
+type: software
+authors:
+  - family-names: "Shiam"
+    given-names: "S. M. Mohiuddin Khan"
+version: "0.1.0"
+date-released: "2026-12-27"
+license: MIT
+repository-code: "https://github.com/mohiuddin-khan-shiam/bibplumb"
+url: "https://github.com/mohiuddin-khan-shiam/bibplumb"
+keywords:
+  - bibtex
+  - biblatex
+  - citations
+  - bibliography
+  - crossref
+  - openalex
+  - arxiv
+  - linter
+  - formatter

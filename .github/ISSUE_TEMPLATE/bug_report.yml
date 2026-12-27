@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a parsing, linting, formatting, or verification bug in bibplumb.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Minimal `.bib` snippet and exact `bibplumb` command that reproduces the issue.
+      render: bibtex
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `bibplumb --version` and `python --version`.
+      placeholder: bibplumb 0.1.0, Python 3.12
+    validations:
+      required: true

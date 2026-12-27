@@ -1,0 +1,114 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bibplumb"
+version = "0.1.0"
+description = "Offline-first BibTeX/BibLaTeX citation integrity auditor, canonical formatter, and live Crossref/OpenAlex/arXiv verifier."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "S. M. Mohiuddin Khan Shiam" },
+]
+keywords = [
+    "bibtex",
+    "biblatex",
+    "citations",
+    "bibliography",
+    "linter",
+    "formatter",
+    "crossref",
+    "openalex",
+    "arxiv",
+    "academic-writing",
+    "latex",
+    "sarif",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+]
+
+[project.scripts]
+bibplumb = "bibplumb.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mohiuddin-khan-shiam/bibplumb"
+Repository = "https://github.com/mohiuddin-khan-shiam/bibplumb"
+Issues = "https://github.com/mohiuddin-khan-shiam/bibplumb/issues"
+Changelog = "https://github.com/mohiuddin-khan-shiam/bibplumb/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bibplumb"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/bibplumb",
+    "tests",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CITATION.cff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "C4",
+    "RET",
+    "RUF",
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bibplumb"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+no_implicit_reexport = true
+mypy_path = "src"
+packages = ["bibplumb"]
